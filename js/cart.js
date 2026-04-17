@@ -101,9 +101,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const updateQuantity = async (cartItemId, quantity) => {
         try {
             const response = await fetch('api/cart.php', {
-                method: 'PUT',
+                method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ cart_item_id: cartItemId, quantity: quantity })
+                body: JSON.stringify({ action: 'update', cart_item_id: cartItemId, quantity: quantity })
             });
             if (!response.ok) {
                 const errorData = await response.json().catch(() => ({ error: 'Error al actualizar la cantidad' }));
@@ -122,9 +122,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         try {
             const response = await fetch('api/cart.php', {
-                method: 'DELETE',
+                method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ cart_item_id: cartItemId })
+                body: JSON.stringify({ action: 'delete', cart_item_id: cartItemId })
             });
             if (!response.ok) {
                 throw new Error('Error al eliminar el artículo');

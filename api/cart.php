@@ -69,218 +69,125 @@ try {
 
         case 'POST':
             $data = json_decode(file_get_contents('php://input'), true);
-            if (!isset($data['item_id']) || !isset($data['item_type'])) {
-                http_response_code(400);
-                echo json_encode(['success' => false, 'error' => 'Datos incompletos']);
-                exit();
-            }
-
-            $itemId = $data['item_id'];
-            $itemType = $data['item_type'];
-            $quantity = isset($data['quantity']) ? (int)$data['quantity'] : 1;
+            $action = $data['action'] ?? 'add'; // Default action is to add
 
             $pdo->beginTransaction();
-
             try {
                 $carritoId = getOrCreateCarrito($pdo, $clienteId);
-                
-                // Obtener precio del item y verificar stock
-                $newStock = null;
-                if ($itemType === 'product') {
-                    $stmt = $pdo->prepare("SELECT p.precio_venta, IFNULL(i.stock_actual, 0) as stock FROM productos p LEFT JOIN inventario i ON p.id_producto = i.id_producto WHERE p.id_producto = ?");
-                    $stmt->execute([$itemId]);
-                    $producto = $stmt->fetch();
-                    $precio = $producto['precio_venta'];
-                    $newStock = $producto['stock'];
-                    
-                    if ($newStock < $quantity) {
-                        throw new Exception('Stock insuficiente. Disponible: ' . $newStock);
+
+                if ($action === 'update') {
+                    if (!isset($data['cart_item_id']) || !isset($data['quantity'])) {
+                        throw new Exception('Datos incompletos para actualizar.');
                     }
-                } else {
-                    $stmt = $pdo->prepare("SELECT precio_base FROM servicios_catalogo WHERE id = ?");
-                    $stmt->execute([$itemId]);
-                    $precio = $stmt->fetchColumn();
-                }
+                    $cartItemId = $data['cart_item_id'];
+                    $newQuantity = (int)$data['quantity'];
 
-                // Verificar si el item ya está en el carrito
-                $stmt = $pdo->prepare("SELECT * FROM carrito_items WHERE id_carrito = ? AND item_id = ? AND item_type = ?");
-                $stmt->execute([$carritoId, $itemId, $itemType]);
-                $existingItem = $stmt->fetch();
+                    $stmt = $pdo->prepare("SELECT * FROM carrito_items WHERE id = ? AND id_carrito = ?");
+                    $stmt->execute([$cartItemId, $carritoId]);
+                    $item = $stmt->fetch();
 
-                if ($existingItem) {
-                    $newQuantity = $existingItem['cantidad'] + $quantity;
-                    
-                    // Verificar stock para la nueva cantidad si es producto
-                    if ($itemType === 'product') {
-                        $stmt = $pdo->prepare("SELECT IFNULL(stock_actual, 0) FROM inventario WHERE id_producto = ?");
-                        $stmt->execute([$itemId]);
-                        $stockActual = $stmt->fetchColumn();
-                        
-                        if ($stockActual < $quantity) {
-                            throw new Exception('Stock insuficiente. Disponible: ' . $stockActual);
-                        }
-                        
-                        // Descontar del inventario
-                        $stmt = $pdo->prepare("UPDATE inventario SET stock_actual = stock_actual - ? WHERE id_producto = ?");
-                        $stmt->execute([$quantity, $itemId]);
+                    if (!$item) {
+                        throw new Exception('El item no se encuentra en el carrito.');
                     }
-                    
-                    $stmt = $pdo->prepare("UPDATE carrito_items SET cantidad = ? WHERE id = ?");
-                    $stmt->execute([$newQuantity, $existingItem['id']]);
-                } else {
-                    // Descontar del inventario si es producto
-                    if ($itemType === 'product') {
-                        $stmt = $pdo->prepare("UPDATE inventario SET stock_actual = stock_actual - ? WHERE id_producto = ?");
-                        $stmt->execute([$quantity, $itemId]);
-                    }
-                    
-                    $stmt = $pdo->prepare("INSERT INTO carrito_items (id_carrito, item_id, item_type, cantidad, precio) VALUES (?, ?, ?, ?, ?)");
-                    $stmt->execute([$carritoId, $itemId, $itemType, $quantity, $precio]);
-                }
-                
-                // Actualizar total del carrito
-                $stmt = $pdo->prepare("UPDATE carrito SET total = (SELECT SUM(cantidad * precio) FROM carrito_items WHERE id_carrito = ?) WHERE id_carrito = ?");
-                $stmt->execute([$carritoId, $carritoId]);
-                
-                // Obtener stock actualizado si es producto
-                if ($itemType === 'product') {
-                    $stmt = $pdo->prepare("SELECT IFNULL(stock_actual, 0) FROM inventario WHERE id_producto = ?");
-                    $stmt->execute([$itemId]);
-                    $newStock = $stmt->fetchColumn();
-                }
 
-                $pdo->commit();
-
-                http_response_code(201);
-                echo json_encode([
-                    'success' => true, 
-                    'message' => 'Item añadido al carrito',
-                    'new_stock' => $newStock
-                ]);
-
-            } catch (Exception $e) {
-                $pdo->rollBack();
-                http_response_code(409);
-                echo json_encode(['success' => false, 'error' => $e->getMessage()]);
-            }
-            break;
-
-        case 'PUT':
-            $data = json_decode(file_get_contents('php://input'), true);
-            if (!isset($data['cart_item_id']) || !isset($data['quantity'])) {
-                http_response_code(400);
-                echo json_encode(['success' => false, 'error' => 'Datos incompletos']);
-                exit();
-            }
-
-            $cartItemId = $data['cart_item_id'];
-            $newQuantity = (int)$data['quantity'];
-
-            $pdo->beginTransaction();
-
-            try {
-                $carritoId = getOrCreateCarrito($pdo, $clienteId);
-                
-                $stmt = $pdo->prepare("SELECT * FROM carrito_items WHERE id = ? AND id_carrito = ?");
-                $stmt->execute([$cartItemId, $carritoId]);
-                $item = $stmt->fetch();
-
-                if (!$item) {
-                    throw new Exception('El item no se encuentra en el carrito.');
-                }
-
-                // Ajustar stock si es producto
-                if ($item['item_type'] === 'product') {
-                    $cantidadDiff = $newQuantity - $item['cantidad'];
-                    
-                    if ($cantidadDiff > 0) {
-                        // Se aumenta cantidad: verificar y descontar stock
-                        $stmt = $pdo->prepare("SELECT IFNULL(stock_actual, 0) FROM inventario WHERE id_producto = ?");
-                        $stmt->execute([$item['item_id']]);
-                        $stockActual = $stmt->fetchColumn();
-                        
-                        if ($stockActual < $cantidadDiff) {
-                            throw new Exception('Stock insuficiente. Disponible: ' . $stockActual);
-                        }
-                        
-                        $stmt = $pdo->prepare("UPDATE inventario SET stock_actual = stock_actual - ? WHERE id_producto = ?");
-                        $stmt->execute([$cantidadDiff, $item['item_id']]);
-                    } else if ($cantidadDiff < 0) {
-                        // Se reduce cantidad: devolver stock
-                        $stmt = $pdo->prepare("UPDATE inventario SET stock_actual = stock_actual + ? WHERE id_producto = ?");
-                        $stmt->execute([abs($cantidadDiff), $item['item_id']]);
-                    }
-                }
-
-                if ($newQuantity > 0) {
-                    $stmt = $pdo->prepare("UPDATE carrito_items SET cantidad = ? WHERE id = ?");
-                    $stmt->execute([$newQuantity, $cartItemId]);
-                } else {
-                    // Si la cantidad es 0, devolver todo el stock
                     if ($item['item_type'] === 'product') {
-                        $stmt = $pdo->prepare("UPDATE inventario SET stock_actual = stock_actual + ? WHERE id_producto = ?");
-                        $stmt->execute([$item['cantidad'], $item['item_id']]);
+                        $cantidadDiff = $newQuantity - $item['cantidad'];
+                        if ($cantidadDiff > 0) {
+                            $stmt = $pdo->prepare("SELECT IFNULL(stock_actual, 0) FROM inventario WHERE id_producto = ?");
+                            $stmt->execute([$item['item_id']]);
+                            if ($stmt->fetchColumn() < $cantidadDiff) {
+                                throw new Exception('Stock insuficiente.');
+                            }
+                            $stmt = $pdo->prepare("UPDATE inventario SET stock_actual = stock_actual - ? WHERE id_producto = ?");
+                            $stmt->execute([$cantidadDiff, $item['item_id']]);
+                        } else if ($cantidadDiff < 0) {
+                            $stmt = $pdo->prepare("UPDATE inventario SET stock_actual = stock_actual + ? WHERE id_producto = ?");
+                            $stmt->execute([abs($cantidadDiff), $item['item_id']]);
+                        }
                     }
-                    
-                    $stmt = $pdo->prepare("DELETE FROM carrito_items WHERE id = ?");
-                    $stmt->execute([$cartItemId]);
+
+                    if ($newQuantity > 0) {
+                        $stmt = $pdo->prepare("UPDATE carrito_items SET cantidad = ? WHERE id = ?");
+                        $stmt->execute([$newQuantity, $cartItemId]);
+                    } else {
+                        if ($item['item_type'] === 'product') {
+                            $stmt = $pdo->prepare("UPDATE inventario SET stock_actual = stock_actual + ? WHERE id_producto = ?");
+                            $stmt->execute([$item['cantidad'], $item['item_id']]);
+                        }
+                        $stmt = $pdo->prepare("DELETE FROM carrito_items WHERE id = ?");
+                        $stmt->execute([$cartItemId]);
+                    }
+                    $message = 'Carrito actualizado';
+
+                } elseif ($action === 'delete') {
+                    if (!isset($data['cart_item_id'])) {
+                        throw new Exception('ID de item no proporcionado para eliminar.');
+                    }
+                    $cartItemId = $data['cart_item_id'];
+
+                    $stmt = $pdo->prepare("SELECT * FROM carrito_items WHERE id = ? AND id_carrito = ?");
+                    $stmt->execute([$cartItemId, $carritoId]);
+                    $item = $stmt->fetch();
+
+                    if ($item) {
+                        if ($item['item_type'] === 'product') {
+                            $stmt = $pdo->prepare("UPDATE inventario SET stock_actual = stock_actual + ? WHERE id_producto = ?");
+                            $stmt->execute([$item['cantidad'], $item['item_id']]);
+                        }
+                        $stmt = $pdo->prepare("DELETE FROM carrito_items WHERE id = ?");
+                        $stmt->execute([$cartItemId]);
+                    }
+                    $message = 'Item eliminado del carrito';
+
+                } else { // action === 'add'
+                    if (!isset($data['item_id']) || !isset($data['item_type'])) {
+                        throw new Exception('Datos incompletos para añadir.');
+                    }
+                    $itemId = $data['item_id'];
+                    $itemType = $data['item_type'];
+                    $quantity = isset($data['quantity']) ? (int)$data['quantity'] : 1;
+
+                    $precio = 0;
+                    if ($itemType === 'product') {
+                        $stmt = $pdo->prepare("SELECT p.precio_venta, IFNULL(i.stock_actual, 0) as stock FROM productos p LEFT JOIN inventario i ON p.id_producto = i.id_producto WHERE p.id_producto = ?");
+                        $stmt->execute([$itemId]);
+                        $producto = $stmt->fetch();
+                        if (!$producto || $producto['stock'] < $quantity) {
+                            throw new Exception('Stock insuficiente.');
+                        }
+                        $precio = $producto['precio_venta'];
+                        $stmt = $pdo->prepare("UPDATE inventario SET stock_actual = stock_actual - ? WHERE id_producto = ?");
+                        $stmt->execute([$quantity, $itemId]);
+                    } else {
+                        $stmt = $pdo->prepare("SELECT precio_base FROM servicios_catalogo WHERE id = ?");
+                        $stmt->execute([$itemId]);
+                        $precio = $stmt->fetchColumn();
+                    }
+
+                    $stmt = $pdo->prepare("SELECT * FROM carrito_items WHERE id_carrito = ? AND item_id = ? AND item_type = ?");
+                    $stmt->execute([$carritoId, $itemId, $itemType]);
+                    if ($existingItem = $stmt->fetch()) {
+                        $newQuantity = $existingItem['cantidad'] + $quantity;
+                        $stmt = $pdo->prepare("UPDATE carrito_items SET cantidad = ? WHERE id = ?");
+                        $stmt->execute([$newQuantity, $existingItem['id']]);
+                    } else {
+                        $stmt = $pdo->prepare("INSERT INTO carrito_items (id_carrito, item_id, item_type, cantidad, precio) VALUES (?, ?, ?, ?, ?)");
+                        $stmt->execute([$carritoId, $itemId, $itemType, $quantity, $precio]);
+                    }
+                    $message = 'Item añadido al carrito';
                 }
-                
-                // Actualizar total del carrito
+
+                // Update cart total regardless of action
                 $stmt = $pdo->prepare("UPDATE carrito SET total = (SELECT IFNULL(SUM(cantidad * precio), 0) FROM carrito_items WHERE id_carrito = ?) WHERE id_carrito = ?");
                 $stmt->execute([$carritoId, $carritoId]);
-                
+
                 $pdo->commit();
-                echo json_encode(['success' => true, 'message' => 'Carrito actualizado']);
+                echo json_encode(['success' => true, 'message' => $message]);
 
             } catch (Exception $e) {
                 $pdo->rollBack();
-                http_response_code(409);
+                http_response_code(409); // Conflict or bad request
                 echo json_encode(['success' => false, 'error' => $e->getMessage()]);
-            }
-            break;
-
-        case 'DELETE':
-            $data = json_decode(file_get_contents('php://input'), true);
-            if (!isset($data['cart_item_id'])) {
-                http_response_code(400);
-                echo json_encode(['success' => false, 'error' => 'ID de item no proporcionado']);
-                exit();
-            }
-
-            $cartItemId = $data['cart_item_id'];
-            
-            $pdo->beginTransaction();
-
-            try {
-                $carritoId = getOrCreateCarrito($pdo, $clienteId);
-                
-                $stmt = $pdo->prepare("SELECT * FROM carrito_items WHERE id = ? AND id_carrito = ?");
-                $stmt->execute([$cartItemId, $carritoId]);
-                $item = $stmt->fetch();
-
-                if ($item) {
-                    // Devolver stock al inventario si es producto
-                    if ($item['item_type'] === 'product') {
-                        $stmt = $pdo->prepare("UPDATE inventario SET stock_actual = stock_actual + ? WHERE id_producto = ?");
-                        $stmt->execute([$item['cantidad'], $item['item_id']]);
-                    }
-                    
-                    $stmt = $pdo->prepare("DELETE FROM carrito_items WHERE id = ?");
-                    $stmt->execute([$cartItemId]);
-                    
-                    // Actualizar total del carrito
-                    $stmt = $pdo->prepare("UPDATE carrito SET total = (SELECT IFNULL(SUM(cantidad * precio), 0) FROM carrito_items WHERE id_carrito = ?) WHERE id_carrito = ?");
-                    $stmt->execute([$carritoId, $carritoId]);
-                }
-                
-                $pdo->commit();
-                echo json_encode(['success' => true, 'message' => 'Item eliminado del carrito']);
-
-            } catch (Exception $e) {
-                $pdo->rollBack();
-                http_response_code(500);
-                echo json_encode(['success' => false, 'error' => 'No se pudo eliminar el item: ' . $e->getMessage()]);
             }
             break;
 

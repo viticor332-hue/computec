@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1
--- Tiempo de generación: 01-10-2025 a las 03:01:06
+-- Tiempo de generación: 01-10-2025 a las 03:38:14
 -- Versión del servidor: 10.4.32-MariaDB
 -- Versión de PHP: 8.2.12
 
@@ -702,21 +702,21 @@ CREATE TABLE `modulos` (
 --
 
 INSERT INTO `modulos` (`id_modulo`, `nombre_modulo`, `descripcion`, `url`, `icono`, `orden`, `activo`, `fecha_creacion`, `fecha_actualizacion`) VALUES
-(27, 'Gestión de Usuarios', 'Administrar usuarios del sistema', '/gestion-usuarios', 'fas fa-users', 1, 1, '2025-09-30 23:59:12', '2025-09-30 23:59:12'),
-(28, 'Gestión de Módulos', 'Administrar módulos y permisos', '/gestion-modulos', 'fas fa-th-large', 2, 1, '2025-09-30 23:59:12', '2025-09-30 23:59:12'),
-(29, 'Gestión de Clientes', 'Administrar clientes', '/clientes', 'fas fa-user-tie', 3, 1, '2025-09-30 23:59:12', '2025-09-30 23:59:12'),
-(30, 'Gestión de Productos', 'Administrar productos', '/productos', 'fas fa-box', 4, 1, '2025-09-30 23:59:12', '2025-09-30 23:59:12'),
-(31, 'Gestión de Servicios', 'Administrar servicios y reparaciones', '/servicios', 'fas fa-tools', 5, 1, '2025-09-30 23:59:12', '2025-09-30 23:59:12'),
-(32, 'Inventario', 'Control de inventario', '/inventario', 'fas fa-warehouse', 6, 1, '2025-09-30 23:59:12', '2025-09-30 23:59:12'),
-(33, 'Proveedores', 'Gestión de proveedores', '/proveedores', 'fas fa-truck', 7, 1, '2025-09-30 23:59:12', '2025-09-30 23:59:12'),
-(34, 'Facturación', 'Gestión de facturas', '/facturas', 'fas fa-file-invoice-dollar', 8, 1, '2025-09-30 23:59:12', '2025-09-30 23:59:12'),
-(35, 'Reportes', 'Reportes y estadísticas', '/reportes', 'fas fa-chart-line', 9, 1, '2025-09-30 23:59:12', '2025-09-30 23:59:12'),
-(36, 'Agenda', 'Agenda de citas', '/agenda', 'fas fa-calendar-alt', 10, 1, '2025-09-30 23:59:12', '2025-09-30 23:59:12'),
-(37, 'Cotizaciones', 'Gestión de cotizaciones', '/cotizaciones', 'fas fa-file-invoice', 11, 1, '2025-09-30 23:59:12', '2025-09-30 23:59:12'),
-(38, 'Tickets', 'Soporte técnico', '/tickets', 'fas fa-ticket-alt', 12, 1, '2025-09-30 23:59:12', '2025-09-30 23:59:12'),
-(39, 'Notificaciones', 'Centro de notificaciones', '/notificaciones', 'fas fa-bell', 13, 1, '2025-09-30 23:59:12', '2025-09-30 23:59:12'),
-(40, 'Portal Cliente', 'Portal del cliente', '/portal-cliente', 'fas fa-user-circle', 14, 1, '2025-09-30 23:59:12', '2025-09-30 23:59:12'),
-(41, 'Mi Perfil', 'Editar perfil personal', '/mi-perfil', 'fas fa-user-cog', 15, 1, '2025-09-30 23:59:12', '2025-09-30 23:59:12');
+(27, 'Gestión de Usuarios', 'Administrar usuarios del sistema', '/Proyecto/gestion-usuarios.html', 'fas fa-users', 1, 1, '2025-09-30 23:59:12', '2025-10-01 01:13:03'),
+(28, 'Gestión de Módulos', 'Administrar módulos y permisos', '/Proyecto/gestion-modulos.html', 'fas fa-th-large', 2, 1, '2025-09-30 23:59:12', '2025-10-01 01:13:03'),
+(29, 'Gestión de Clientes', 'Administrar clientes', '/Proyecto/gestion-clientes.html', 'fas fa-user-tie', 3, 1, '2025-09-30 23:59:12', '2025-10-01 01:13:03'),
+(30, 'Gestión de Productos', 'Administrar productos', '/Proyecto/gestion-productos.html', 'fas fa-box', 4, 1, '2025-09-30 23:59:12', '2025-10-01 01:13:03'),
+(31, 'Gestión de Servicios', 'Administrar servicios y reparaciones', '/Proyecto/gestion-servicios.html', 'fas fa-tools', 5, 1, '2025-09-30 23:59:12', '2025-10-01 01:13:03'),
+(32, 'Inventario', 'Control de inventario', '/Proyecto/inventario.html', 'fas fa-warehouse', 6, 1, '2025-09-30 23:59:12', '2025-10-01 01:13:03'),
+(33, 'Proveedores', 'Gestión de proveedores', '/Proyecto/proveedores.html', 'fas fa-truck', 7, 1, '2025-09-30 23:59:12', '2025-10-01 01:13:03'),
+(34, 'Facturación', 'Gestión de facturas', '/Proyecto/facturas.html', 'fas fa-file-invoice-dollar', 8, 1, '2025-09-30 23:59:12', '2025-10-01 01:13:03'),
+(35, 'Reportes', 'Reportes y estadísticas', '/Proyecto/reportes.html', 'fas fa-chart-line', 9, 1, '2025-09-30 23:59:12', '2025-10-01 01:13:03'),
+(36, 'Agenda', 'Agenda de citas', '/Proyecto/agenda.html', 'fas fa-calendar-alt', 10, 1, '2025-09-30 23:59:12', '2025-10-01 01:13:03'),
+(37, 'Cotizaciones', 'Gestión de cotizaciones', '/Proyecto/cotizaciones.html', 'fas fa-file-invoice', 11, 1, '2025-09-30 23:59:12', '2025-10-01 01:13:03'),
+(38, 'Tickets', 'Soporte técnico', '/Proyecto/tickets.html', 'fas fa-ticket-alt', 12, 1, '2025-09-30 23:59:12', '2025-10-01 01:13:03'),
+(39, 'Notificaciones', 'Centro de notificaciones', '/Proyecto/notificaciones.html', 'fas fa-bell', 13, 1, '2025-09-30 23:59:12', '2025-10-01 01:13:03'),
+(40, 'Portal Cliente', 'Portal del cliente', '/Proyecto/portal-cliente.html', 'fas fa-user-circle', 14, 1, '2025-09-30 23:59:12', '2025-10-01 01:13:03'),
+(41, 'Mi Perfil', 'Editar perfil personal', '/Proyecto/mi-perfil.html', 'fas fa-user-cog', 15, 1, '2025-09-30 23:59:12', '2025-10-01 01:13:03');
 
 -- --------------------------------------------------------
 
@@ -1349,10 +1349,10 @@ CREATE TABLE `usuarios` (
 --
 
 INSERT INTO `usuarios` (`id_usuario`, `nombre`, `apellido`, `email`, `password`, `telefono`, `fecha_registro`, `activo`, `id_tipo_usuario`, `ultimo_acceso`, `intentos_fallidos`, `fecha_creacion`, `fecha_actualizacion`) VALUES
-(1, 'viticor', 'Sistema', 'admin@computec.com', '$2y$10$SE64L50na.3r9Q4f.h04OeSS7rUPOv3C8WNhawdOrGcd2/jmLSaie', '3001234567', '2025-09-30 20:37:12', 1, 1, '2025-10-01 00:44:47', 0, '2025-09-30 20:37:12', '2025-10-01 00:44:47'),
+(1, 'viticor', 'Sistema', 'admin@computec.com', '$2y$10$SE64L50na.3r9Q4f.h04OeSS7rUPOv3C8WNhawdOrGcd2/jmLSaie', '3001234567', '2025-09-30 20:37:12', 1, 1, '2025-10-01 01:02:54', 0, '2025-09-30 20:37:12', '2025-10-01 01:02:54'),
 (2, 'Carlos', 'Vendedor', 'vendedor@computec.com', '$2y$10$SE64L50na.3r9Q4f.h04OeSS7rUPOv3C8WNhawdOrGcd2/jmLSaie', '3009876543', '2025-09-30 20:37:12', 1, 2, '2025-09-30 23:22:07', 0, '2025-09-30 20:37:12', '2025-09-30 23:22:07'),
 (3, 'Laura', 'Editor', 'editor@computec.com', '$2y$10$SE64L50na.3r9Q4f.h04OeSS7rUPOv3C8WNhawdOrGcd2/jmLSaie', '3005551234', '2025-09-30 20:37:12', 1, 3, NULL, 0, '2025-09-30 20:37:12', '2025-09-30 20:37:12'),
-(4, 'Juan', 'Técnico', 'tecnico@computec.com', '$2y$10$SE64L50na.3r9Q4f.h04OeSS7rUPOv3C8WNhawdOrGcd2/jmLSaie', '3007778888', '2025-09-30 20:37:12', 1, 4, '2025-09-30 23:21:27', 0, '2025-09-30 20:37:12', '2025-09-30 23:21:27'),
+(4, 'Juan', 'Técnico', 'tecnico@computec.com', '$2y$10$SE64L50na.3r9Q4f.h04OeSS7rUPOv3C8WNhawdOrGcd2/jmLSaie', '3007778888', '2025-09-30 20:37:12', 1, 4, '2025-10-01 01:27:20', 0, '2025-09-30 20:37:12', '2025-10-01 01:27:20'),
 (5, 'jose', 'Cliente', 'cliente@computec.com', '$2y$10$SE64L50na.3r9Q4f.h04OeSS7rUPOv3C8WNhawdOrGcd2/jmLSaie', '3003334444', '2025-09-30 20:37:12', 1, 5, '2025-10-01 00:50:12', 0, '2025-09-30 20:37:12', '2025-10-01 00:50:12'),
 (6, 'asdfadf', 'adsfads', 'asdfasdf', 'asdfasdf', 'adfadsf', '2025-10-01 00:13:07', 1, 4, NULL, 0, '2025-10-01 00:13:07', '2025-10-01 00:13:07'),
 (7, 'Juan', 'Pérez', 'tecnico1@computec.com', '$2y$10$SE64L50na.3r9Q4f.h04OeSS7rUPOv3C8WNhawdOrGcd2/jmLSaie', '3001234567', '2025-10-01 00:06:16', 1, 4, NULL, 0, '2025-10-01 00:06:16', '2025-10-01 00:06:16'),
